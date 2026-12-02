@@ -44,8 +44,8 @@ public class GraphicUI{
         main = new JFrame();
         main.setLayout(new BorderLayout());
 
-        JPanel leftSide = new InventoryList().getPanel();
-        JPanel rightSide = new InventoryData().getPanel();
+        JPanel leftSide = new ReserveList().getPanel();
+        JPanel rightSide = new ReserveData().getPanel();
         panel = new Panel(leftSide, rightSide);
 
         top = panel.getTopPanel();

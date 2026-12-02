@@ -42,13 +42,14 @@ public class Panel extends JPanel{
         radio.add(reservationDisplay);
         radio.add(adminDisplay);
 
-        // Add the components to the top panel
+        // construct the top panel
         top.add(title);
         top.add(rentalDisplay);
         top.add(reservationDisplay);
         top.add(adminDisplay);
-        setBottomPanel(lBottom, rBottom);
 
+        // construct the bottom panel
+        setBottomPanel(lBottom, rBottom);
     }
 
     public void setBottomPanel(JPanel lBottom, JPanel rBottom){
