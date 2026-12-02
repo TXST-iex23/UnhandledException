@@ -9,6 +9,8 @@ public class Inventory{
     private String agencyLocation;
     /** Vehicles currently owned by this location. */
     private ArrayList<Vehicle> lotStock;
+    /** Rental and reservation records associated with this inventory. */
+    private ArrayList<Booking> bookingRecords = new ArrayList<>();
     /** The Date object with the current date */
     private Date currentDate = Date.today();
 
@@ -132,6 +134,9 @@ public class Inventory{
      * @return ArrayList<Vehicle> the list of vehicles on the lot.
      */
     public ArrayList<Vehicle> list(){ return lotStock; }
+
+    /** Returns the shared booking records used by BookingManager instances for this lot. */
+    public ArrayList<Booking> getBookingRecords(){ return bookingRecords; }
 
     /**
      * Returns the list of vehicles on the lot.

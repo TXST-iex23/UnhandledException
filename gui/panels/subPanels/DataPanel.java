@@ -1,5 +1,6 @@
-package gui.panels.subpanels;
+package gui.panels.subPanels;
 import javax.swing.*;
+import java.awt.BorderLayout;
 // import java.awt.*;
 
 /**
@@ -21,7 +22,7 @@ public abstract class DataPanel extends JPanel{
         topLevelPanel = new JPanel();
         midLevelPanel = new JPanel();
         bottomLevelPanel = new JPanel();
-        makePanel();
+        dataPanel = makePanel();
     }
 
     public DataPanel(JPanel topLevelPanel, JPanel midLevelPanel, JPanel bottomLevelPanel){
@@ -43,10 +44,10 @@ public abstract class DataPanel extends JPanel{
     }
 
     private JPanel makePanel(){
-        dataPanel = new JPanel();
-        dataPanel.add(topLevelPanel);
-        dataPanel.add(midLevelPanel);
-        dataPanel.add(bottomLevelPanel);
+        dataPanel = new JPanel(new BorderLayout(6, 6));
+        dataPanel.add(topLevelPanel, BorderLayout.NORTH);
+        dataPanel.add(midLevelPanel, BorderLayout.CENTER);
+        dataPanel.add(bottomLevelPanel, BorderLayout.SOUTH);
         dataPanel.setVisible(true);
         return dataPanel;
     }
