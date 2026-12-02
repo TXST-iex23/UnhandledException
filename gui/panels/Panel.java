@@ -1,6 +1,6 @@
 package gui.panels;
 
-// import common.BookingManager;
+import common.BookingManager;
 import javax.swing.*;
 import java.awt.*;
 
@@ -13,16 +13,14 @@ import java.awt.*;
 
 public class Panel extends JPanel{
     /** The application inventory that this menu operates on. */
-    // private BookingManager manager;
     private JPanel top;
     private JPanel bottom;
-
+    private JLabel title;
     private ButtonGroup radio;
-    private JRadioButton availableNow;
-    private JRadioButton availableLater;
-    
-    // Placeholders
-    private JButton placeholder = new JButton("Button1");
+    private JRadioButton rentalDisplay;
+    private JRadioButton reservationDisplay;
+    private JRadioButton adminDisplay;
+
 
     /**
      * Initiates the graphical window of the application
@@ -31,15 +29,24 @@ public class Panel extends JPanel{
      */
     public Panel(JPanel lBottom, JPanel rBottom ){
         this.top = new JPanel();
-        
-        radio = new ButtonGroup();
-        radio.add(availableNow);
-        radio.add(availableLater);
+        // this.top.setLayout(new BorderLayout());
 
-        availableNow.setText("Rent");
-        availableLater.setText("Reserve");
-        
-        top.add(placeholder);
+        title = new JLabel("Lot Name:" + "  " + "date" + "     ");
+
+        // Link radio button and make them single-selection.
+        radio = new ButtonGroup();
+        rentalDisplay = new JRadioButton("Rentals",true);
+        reservationDisplay = new JRadioButton("Reservations");
+        adminDisplay = new JRadioButton("Administration");
+        radio.add(rentalDisplay);
+        radio.add(reservationDisplay);
+        radio.add(adminDisplay);
+
+        // Add the components to the top panel
+        top.add(title);
+        top.add(rentalDisplay);
+        top.add(reservationDisplay);
+        top.add(adminDisplay);
         setBottomPanel(lBottom, rBottom);
 
     }
