@@ -17,6 +17,10 @@ public class Panel extends JPanel{
     private JPanel top;
     private JPanel bottom;
 
+    private ButtonGroup radio;
+    private JRadioButton availableNow;
+    private JRadioButton availableLater;
+    
     // Placeholders
     private JButton placeholder = new JButton("Button1");
 
@@ -27,6 +31,14 @@ public class Panel extends JPanel{
      */
     public Panel(JPanel lBottom, JPanel rBottom ){
         this.top = new JPanel();
+        
+        radio = new ButtonGroup();
+        radio.add(availableNow);
+        radio.add(availableLater);
+
+        availableNow.setText("Rent");
+        availableLater.setText("Reserve");
+        
         top.add(placeholder);
         setBottomPanel(lBottom, rBottom);
 

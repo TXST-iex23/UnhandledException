@@ -16,7 +16,7 @@ public class InventoryList extends DataPanel{
      * @param TBD  Desription is TBD.
      */
     public InventoryList(){
-        String types [] = {"Car1", "Car2"};
+        String types [] = {"Car1      ", "Car2      "};
 
         /* from https://docs.oracle.com/javase/tutorial/uiswing/components/list.html */
         list = new JList<String>(types);
