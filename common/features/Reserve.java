@@ -3,26 +3,26 @@ package common.features;
 import common.features.vehicles.*;
 import java.util.ArrayList;
 
-/** Manages vehicle reservations.       */
+/** Checks vehicle date conflicts and manages reservation lifecycle changes. */
 public class Reserve{
     /** Vehicles currently owned by this location. */
     private ArrayList<Vehicle> lotStock = new ArrayList<>();
-    /** Current and completed rentals created by this inventory. */
+    /** Active rentals and reservations shared by the inventory's managers. */
     private ArrayList<Booking> bookings;
     /** Number used to assign the next reservation ID. */
     private int nextReservationNumber = 1;
-    /** The Date object with the current date */
+    /** Date used to record reservation history messages. */
     private Date currentDate = Date.today();
-    /** Creates an inventory with the default location name. */
 
 
     // CONSTRUCTOR ------------------------------------------------------------------------------
 
     /**
-     * Initiates the class with an inventory and a list of bookings.
+     * Connects reservation handling to an inventory and its shared booking records.
      *
-     * @param inventory     A list of all vehicle in inventory
-     * @param bookings      A list of rentals, reservations, and returns     */
+     * @param inventory inventory whose vehicles may be reserved
+     * @param bookings shared list that stores rentals and reservations
+     */
     public Reserve(Inventory inventory, ArrayList<Booking> bookings) {
         this.bookings = bookings;
         this.lotStock = inventory.list();
@@ -30,10 +30,14 @@ public class Reserve{
 
     // PRIVATE METHODS --------------------------------------------------------------------------
 
-    /** Finds a reservation by its ID only while it is pending. */
+    /** Finds a reservation by its ID only while it is pending.
+     * @param reservationID the ID to search for
+     * @return the pending reservation, or {@code null} if it is not found
+     */
     private Booking findReservation(String reservationID){
         if(reservationID == null || reservationID.trim().isEmpty()){ return null; }
         String searchID = reservationID.trim();
+        // Only a booking still marked RESERVED can be found for cancellation or activation.
         for(Booking booking : bookings){
             if(searchID.equals(booking.getReservationID()) &&
                booking.getLifecycleState() == Booking.Status.RESERVED){
@@ -43,7 +47,10 @@ public class Reserve{
         return null;
     }
 
-    /** Checks whether a vehicle already has a rental that has not been returned. */
+    /** Checks whether a vehicle already has a rental that has not been returned.
+     * @param asset vehicle to check
+     * @return {@code true} when an active rental uses this vehicle
+     */
     private boolean hasActiveRental(Vehicle asset){
         for(Booking booking : bookings){
             if(booking.isActive() && booking.getVehicle() == asset){ return true; }
@@ -55,7 +62,7 @@ public class Reserve{
 // PUBLIC METHODS -------------------------------------------------------------------------------
 
     /**
-     * Makes a new list containing vehicles that are not currently rented.
+     * Makes a new list containing vehicles that are not currently rented or reserved.
      * Changes to the returned list do not change the inventory itself.
      *
      * @return a list of currently available vehicles
@@ -103,21 +110,23 @@ public class Reserve{
      * Checks whether a vehicle is free for every day in a requested period.
      * Active rentals conservatively block the vehicle until it is returned.
      *
-     * @param identifier the vehicle ID to check
+     * @param asset the vehicle to check
      * @param pickupDate the first day of the requested period
      * @param duration the number of occupied days; must be positive
-     * @return {@code true} if the vehicle is in this inventory and has no conflict
+     * @return {@code true} if the period is valid and no booking conflicts
      */
     public boolean isAvailableForPeriod(Vehicle asset, Date pickupDate, int duration){
         if(pickupDate == null || duration <= 0){ return false; }
         if(asset == null){ return false; }
 
+        // Convert the requested range to day numbers so dates can be compared directly.
         long newStart = pickupDate.getDateCode();
         long newEnd = newStart + duration - 1L;
         if(newStart < Date.today().getDateCode() || newEnd > Integer.MAX_VALUE){
             return false;
         }
 
+        // Compare the request with every booking for this exact vehicle object.
         for(Booking booking : bookings){
             if(booking.getVehicle() != asset){ continue; }
             if(booking.getLifecycleState() == Booking.Status.ACTIVE){ return false; }
@@ -135,7 +144,7 @@ public class Reserve{
      * Creates a reservation when the vehicle is free for the complete period.
      * Failed requests do not change the reservation list or its next ID.
      *
-     * @param identifier the ID of the requested vehicle
+     * @param asset the vehicle to reserve
      * @param renter the person making the reservation
      * @param pickupDate the first day of the requested period
      * @param duration the number of occupied days; must be positive
@@ -147,6 +156,7 @@ public class Reserve{
             return null;
         }
 
+        // Advance the sequence until the generated ID is unique across shared managers.
         String reservationID;
         do{
             reservationID = String.format("R%04d", nextReservationNumber++);
@@ -158,7 +168,10 @@ public class Reserve{
         return reservation;
     }
 
-    /** Prevents duplicate reservation IDs when more than one manager shares this lot. */
+    /** Prevents duplicate reservation IDs when more than one manager shares this lot.
+     * @param reservationID the generated ID to check
+     * @return {@code true} if the ID is already in the shared booking list
+     */
     private boolean hasReservationID(String reservationID){
         for(Booking booking : bookings){
             if(reservationID.equals(booking.getReservationID())){ return true; }

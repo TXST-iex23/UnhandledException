@@ -11,7 +11,7 @@ public class Inventory{
     private ArrayList<Vehicle> lotStock;
     /** Rental and reservation records associated with this inventory. */
     private ArrayList<Booking> bookingRecords = new ArrayList<>();
-    /** The Date object with the current date */
+    /** Date used to add dated messages to vehicle history. */
     private Date currentDate = Date.today();
 
 
@@ -22,27 +22,26 @@ public class Inventory{
         lotStock = new ArrayList<>();
     }
 
-    /** Creates a rental location with an imported vehicle list.
-     *
-     *  @param lotStock     This is the imported lot list.      */
+    /** Creates an unnamed lot with an existing vehicle list.
+     * @param lotStock the list of vehicles to manage
+     */
     public Inventory(ArrayList<Vehicle> lotStock) {
         agencyLocation = "Unnamed Lot";
         this.lotStock = lotStock;
         }
 
-    /** Creates and names a rental location.
-     *
-     *  @param lotLocation  This is the name of the lot.
-     *  @param lotStock     This is the imported lot list.      */
+    /** Creates a named rental lot with an empty inventory.
+     * @param lotLocation the name of the rental location
+     */
     public Inventory(String lotLocation) {
         agencyLocation = lotLocation;
         lotStock = new ArrayList<>();
     }
 
-    /** Creates and names an rental location with an imported vehicle list.
-     *
-     *  @param lotLocation  This is the name of the lot.
-     *  @param lotStock     This is the imported lot list.      */
+    /** Creates a named rental lot with an existing vehicle list.
+     * @param lotLocation the name of the rental location
+     * @param lotStock the list of vehicles to manage
+     */
     public Inventory(String lotLocation, ArrayList<Vehicle> lotStock) {
         agencyLocation = lotLocation;
         this.lotStock = lotStock;
@@ -114,15 +113,14 @@ public class Inventory{
     }
 
     /**
-     * Removes an available vehicle and records the removal in its history.
-     * Missing IDs and vehicles with active rentals are safely ignored.
+     * Removes the vehicle with the supplied ID and records the removal.
+     * Callers such as {@link common.BookingManager} must first ensure it can be removed.
      *
      * @param identifier the ID of the vehicle to remove
      */
     public void removeVehicle(String identifier){
         int index = getIndexByID(identifier);
-        // Keep the vehicle in the lot until its active rental has been returned.
-        // if(index >= 0 && isAvailable(identifier) && !hasPendingReservation(lotStock.get(index))){
+        // The manager checks rental and reservation status before calling this method.
         lotStock.get(index).record(currentDate.getDate() + ": " + identifier +
             " was removed from the inventory.");
         lotStock.remove(index);
@@ -131,31 +129,30 @@ public class Inventory{
     /**
      * Returns the list of vehicles on the lot.
      *
-     * @return ArrayList<Vehicle> the list of vehicles on the lot.
+     * @return the mutable list of vehicles on the lot
      */
     public ArrayList<Vehicle> list(){ return lotStock; }
 
-    /** Returns the shared booking records used by BookingManager instances for this lot. */
+    /** Returns the booking records shared by BookingManager instances for this lot.
+     * @return the mutable list of this inventory's bookings
+     */
     public ArrayList<Booking> getBookingRecords(){ return bookingRecords; }
 
-    /**
-     * Returns the list of vehicles on the lot.
-     *
-     * @return ArrayList<Vehicle> the list of vehicles on the lot.
+    /** Replaces the current inventory list.
+     * @param lotStock the new list of vehicles
      */
     public void importList(ArrayList<Vehicle> lotStock){ this.lotStock = lotStock; }
 
 
     /** Changes the name of the rental lot.
-     *
-     * @param agencyLocation    Name of the lot being inventoried
+     * @param agencyLocation new name for the lot
      */
     public void setLotName(String agencyLocation){ this.agencyLocation = agencyLocation; }
 
     /**
      * Returns the name of the rental lot.
      *
-     * @return String value of the specific lot id
+     * @return the name of the rental location
      */
     public String getLotName(){ return agencyLocation; }
 

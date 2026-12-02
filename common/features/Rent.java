@@ -3,25 +3,24 @@ package common.features;
 import common.features.vehicles.*;
 import java.util.ArrayList;
 
-/** Manages vehicle rentals.        */
+/** Starts immediate rentals and records returns in the shared booking history. */
 public class Rent{
-    /** Inventory which holds the list of vehicles. (Unused but here anyway) */
-    // private Inventory inventory;
-    /** Current and completed rentals created by this inventory. */
+    /** Active and completed rentals for the manager's inventory. */
     private ArrayList<Booking> rentals;
-    /** The Date object with the current date */
+    /** Date used to record rental and return history messages. */
     private Date currentDate = Date.today();
 
 
 // CONSTRUCTORS ---------------------------------------------------------------------------------
 
     /**
-     * Initiates the class with an inventory and a list of bookings.
+     * Connects the rental service to the booking list shared by the manager.
      *
-     * @param inventory     A list of all vehicle in inventory
-     * @param bookings      A list of rentals, reservations, and returns     */
+     * @param inventory inventory associated with this rental service
+     * @param rentals shared list that stores rentals and reservations
+     */
     public Rent(Inventory inventory, ArrayList<Booking> rentals) {
-        // this.inventory = inventory;
+        // The manager checks inventory membership and availability before this service is called.
         this.rentals = rentals;
     }
 
@@ -30,11 +29,11 @@ public class Rent{
     /**
      * Completes the active rental for a vehicle and records its return.
      *
-     * @param identifier the ID of the vehicle being returned
+     * @param asset the vehicle being returned
      * @return the completed rental, or {@code null} if there is no active rental
      */
     public Booking returnVehicle(Vehicle asset){
-        // An unknown ID cannot have an active rental in this inventory.
+        // A missing vehicle cannot match any active booking.
         if(asset == null){ return null; }
         // Mark the existing rental complete instead of deleting its history.
         for(Booking rental : rentals){
@@ -49,7 +48,7 @@ public class Rent{
     }
 
     /**
-     * Starts a rental when the vehicle is in this inventory and available.
+     * Records a rental after BookingManager has checked inventory and availability.
      * A successful rental is saved and written to the vehicle's history.
      *
      * @param asset the vehicle to rent
@@ -58,7 +57,7 @@ public class Rent{
      * @return the new rental, or {@code null} if the request is invalid or unavailable
      */
     public Booking rentVehicle(Vehicle asset, Renter renter, int duration){
-        // Basic argument checks prevent invalid rentals from reaching Rental.
+        // Basic argument checks prevent invalid data from reaching the Booking constructor.
         if(asset == null || renter == null || duration <= 0){ return null; }
         Booking rental = new Booking(asset, renter, currentDate, duration);
         rentals.add(rental);

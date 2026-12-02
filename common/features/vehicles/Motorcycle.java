@@ -5,7 +5,7 @@ package common.features.vehicles;
  * It inherits common vehicle data and overrides the pricing behavior.
  */
 public class Motorcycle extends Vehicle{
-    /* Signifies a car via the identifier */
+    /** Prefix used when this motorcycle receives its inventory ID. */
     private String vehicleType = "M";
 
     /**

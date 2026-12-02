@@ -5,7 +5,7 @@ package common.features.vehicles;
  * It inherits the shared vehicle fields and methods from its superclass.
  */
 public class Car extends Vehicle{
-    /* Signifies a car via the identifier */
+    /** Prefix used when this car receives its inventory ID. */
     private String vehicleType = "C";
 
     /**

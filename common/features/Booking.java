@@ -49,7 +49,7 @@ public class Booking{
         this(null, rentedVehicle, customer, Date.today(), rentalDuration, Status.ACTIVE);
     }
 
-    /** Creates a pending reservation; Inventory checks the request before calling this.
+    /** Creates a pending reservation; Reserve checks the request before calling this.
      * @param id the generated reservation ID
      * @param reservedVehicle the vehicle being reserved
      * @param customer the person making the reservation
@@ -61,7 +61,7 @@ public class Booking{
         this(id, reservedVehicle, customer, pickup, rentalDuration, Status.RESERVED);
     }
 
-    /** Creates an active rental using a pickup date already checked by Inventory.
+    /** Creates an active rental using a pickup date already checked by BookingManager.
      * @param rentedVehicle the vehicle being rented
      * @param customer the person renting the vehicle
      * @param pickup the rental start date
@@ -71,6 +71,15 @@ public class Booking{
         this(null, rentedVehicle, customer, pickup, rentalDuration, Status.ACTIVE);
     }
 
+    /** Stores validated booking details and copies the pickup date.
+     * @param id reservation ID, or {@code null} for an immediate rental
+     * @param bookedVehicle vehicle connected to the booking
+     * @param customer renter connected to the booking
+     * @param pickup first day of the booking
+     * @param rentalDuration number of occupied days
+     * @param startingStatus initial lifecycle state
+     * @throws IllegalArgumentException when an ID, required value, date, or duration is invalid
+     */
     private Booking(String id, Vehicle bookedVehicle, Renter customer, Date pickup,
                    int rentalDuration, Status startingStatus){
         // A booking needs real objects, a valid pickup date, and a positive duration.
