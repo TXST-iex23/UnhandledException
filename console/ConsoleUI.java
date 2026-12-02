@@ -13,7 +13,7 @@ import common.features.vehicles.Vehicle;
 
 /**
  * Reads user choices and displays results for the vehicle rental application.
- * Rental rules are delegated to {@link Inventory}, keeping terminal input and
+ * Rental rules are delegated to {@link BookingManager}, keeping terminal input and
  * output separate from the application's core logic.
  */
 public class ConsoleUI{
@@ -82,7 +82,7 @@ public class ConsoleUI{
         }
     }
 
-    /** Displays all vehicles that Inventory reports as available. */
+    /** Displays all vehicles that BookingManager reports as available. */
     private void showAvailableVehicles(){
         ArrayList<Vehicle> vehicles = manager.availableVehicles();
         if(vehicles.isEmpty()){
@@ -100,7 +100,7 @@ public class ConsoleUI{
     }
 
     /**
-     * Collects rental details and asks Inventory to begin the rental.
+     * Collects rental details and asks BookingManager to begin the rental.
      * Invalid IDs and unavailable vehicles are rejected before customer details
      * are collected.
      */
@@ -126,7 +126,7 @@ public class ConsoleUI{
         if(duration == null){ return; }
 
         Renter renter = new Renter(firstName.trim(), lastName.trim());
-        // Inventory performs the final availability and duration checks as well.
+        // BookingManager performs final availability and duration checks as well.
         Booking rental = manager.rentVehicle(vehicle, renter, duration);
         if(rental == null){
             System.out.println("The rental could not be created.");
@@ -136,7 +136,7 @@ public class ConsoleUI{
         }
     }
 
-    /** Asks Inventory to complete the active rental for a vehicle ID. */
+    /** Asks BookingManager to complete the active rental for a vehicle ID. */
     private void returnVehicle(){
         String identifier = readLine("Enter the vehicle ID to return: ");
         if(identifier == null){ return; }
@@ -158,7 +158,7 @@ public class ConsoleUI{
         }
 
         System.out.println("Active rentals:");
-        // Rental calculates each total through its vehicle's pricing method.
+        // Booking calculates each total through its vehicle's pricing method.
         for(Booking rental : rentals){
             Vehicle vehicle = rental.getVehicle();
             System.out.println(vehicle.getID() + " - " + vehicle.getMaker() + " " +
@@ -169,6 +169,9 @@ public class ConsoleUI{
     }
 
     /** Displays reservation actions until the user returns to the main menu. */
+    /** Repeats the reservation choices until the user returns or input ends.
+     * @return {@code true} to return to the main menu, or {@code false} at end of input
+     */
     private boolean reservationMenu(){
         while(true){
             System.out.println("\n*** Reservations ***");
@@ -214,7 +217,9 @@ public class ConsoleUI{
         }
     }
 
-    /** Collects reservation details and saves only a valid, available request. */
+    /** Collects reservation details and saves only a valid, available request.
+     * @return {@code true} to continue the menu, or {@code false} at end of input
+     */
     private boolean createReservationPrompt(){
         Date pickupDate = readPickupDate();
         if(pickupDate == null){ return false; }
@@ -269,7 +274,9 @@ public class ConsoleUI{
         return true;
     }
 
-    /** Reads a valid, non-past date in MM/DD/YYYY form. */
+    /** Reads a valid, non-past date in MM/DD/YYYY form.
+     * @return the selected date, or {@code null} at end of input
+     */
     private Date readPickupDate(){
         while(true){
             String value = readLine("Enter pickup date (MM/DD/YYYY): ");
@@ -315,7 +322,9 @@ public class ConsoleUI{
         }
     }
 
-    /** Cancels a pending reservation by its reservation ID. */
+    /** Cancels a pending reservation by its reservation ID.
+     * @return {@code true} to continue the menu, or {@code false} at end of input
+     */
     private boolean cancelReservationPrompt(){
         String reservationID = readRequiredText("Enter reservation ID to cancel: ");
         if(reservationID == null){ return false; }
@@ -327,7 +336,9 @@ public class ConsoleUI{
         return true;
     }
 
-    /** Activates a pending reservation only on its pickup date. */
+    /** Activates a pending reservation only on its pickup date.
+     * @return {@code true} to continue the menu, or {@code false} at end of input
+     */
     private boolean activateReservationPrompt(){
         String reservationID = readRequiredText("Enter reservation ID to activate: ");
         if(reservationID == null){ return false; }
@@ -353,7 +364,10 @@ public class ConsoleUI{
         return true;
     }
 
-    /** Finds a pending reservation for displaying a useful activation message. */
+    /** Finds a pending reservation for displaying a useful activation message.
+     * @param reservationID the ID to look up
+     * @return the matching pending reservation, or {@code null} if it is absent
+     */
     private Booking findPendingReservation(String reservationID){
         for(Booking reservation : manager.reservations()){
             if(reservation.getReservationID().equals(reservationID.trim())){
@@ -363,7 +377,7 @@ public class ConsoleUI{
         return null;
     }
 
-    /** Displays a vehicles history. */
+    /** Displays the history recorded for the requested vehicle. */
     private void showVehicleHistory() {
         String identifier = readRequiredText("Enter the vehicle ID to assess: ");
         if(identifier == null){ return; }
@@ -440,7 +454,7 @@ public class ConsoleUI{
         return input.nextLine();
     }
 
-    /** Asks Inventory to complete the active rental for a vehicle ID. */
+    /** Displays administrator choices and repeats until the user returns or input ends. */
     private void adminMenu(){
         boolean runMenu2 = true;
         // The loop keeps the menu available after each completed operation.
@@ -474,6 +488,7 @@ public class ConsoleUI{
         }
     }
 
+    /** Collects vehicle details, creates the selected subtype, and adds it through the manager. */
     private void addVehiclePrompt(){
         String vType;
         Integer choice = readInteger("Is the new vehicle a Car (1) or motorcycle (2)? ");
@@ -497,6 +512,7 @@ public class ConsoleUI{
         System.out.println("The vehicle was added as " + vehicle.getID() + " into the system.");
     }
 
+    /** Checks active rentals and reservations before asking the manager to remove a vehicle. */
     private void removeVehiclePrompt(){
         String id = readLine("Enter the ID of the vehicle to remove? ");
         if(id == null){ return; }
@@ -513,7 +529,10 @@ public class ConsoleUI{
         }
     }
 
-    /** Checks whether a pending reservation depends on the vehicle. */
+    /** Checks whether a pending reservation depends on the vehicle.
+     * @param vehicle the vehicle to check
+     * @return {@code true} if a pending reservation uses it
+     */
     private boolean hasPendingReservation(Vehicle vehicle){
         for(Booking reservation : manager.reservations()){
             if(reservation.getVehicle() == vehicle){ return true; }
@@ -521,7 +540,9 @@ public class ConsoleUI{
         return false;
     }
 
-    /** Lets the user open either the reservation or administrator workflow. */
+    /** Lets the user open either the reservation or administrator workflow.
+     * @return {@code true} to return to the main menu, or {@code false} at end of input
+     */
     private boolean toolsMenu(){
         while(true){
             System.out.println("\n*** Rental Management ***");

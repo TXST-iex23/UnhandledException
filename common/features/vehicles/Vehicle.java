@@ -4,13 +4,13 @@ import java.util.ArrayList;
 
 /**
  * Common superclass for rentable vehicles.
- * Shared vehicle information is stored once here, while subclasses override
- * {@link #calculateRentalCost(int)} to provide their own prices.
+ * Private fields keep vehicle data encapsulated, while subclasses inherit shared
+ * behavior and override {@link #calculateRentalCost(int)} with their own prices.
  */
 public abstract class Vehicle{
     /** The inventory ID assigned to this vehicle. */
     private String assetNo;
-    /** The model year, stored as text to support the existing constructor forms. */
+    /** Number used to create the next vehicle ID. */
     private static int assetInt = 1000;
     /** The model year, stored as text to support the existing constructor forms. */
     private String year;

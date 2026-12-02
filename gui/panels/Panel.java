@@ -5,26 +5,29 @@ import java.awt.*;
 
 
 
-/**
- * The entry point for the graphical user interface. From here all UI-based
- * operations are implemented
- */
-
+/** Holds the application title, navigation controls, and the selected pair of panels. */
 public class Panel extends JPanel{
-    /** The application inventory that this menu operates on. */
+    /** Top area containing the title and navigation buttons. */
     private JPanel top;
+    /** Content area whose left and right panels change with navigation. */
     private JPanel bottom;
+    /** Application title shown above the navigation controls. */
     private JLabel title;
+    /** Ensures that only one navigation radio button is selected at a time. */
     private ButtonGroup radio;
+    /** Opens the rental and return panels. */
     private JRadioButton rentalDisplay;
+    /** Opens the reservation panels. */
     private JRadioButton reservationDisplay;
+    /** Opens inventory and administrator panels. */
     private JRadioButton adminDisplay;
 
 
     /**
-     * Initiates the graphical window of the application
+     * Creates the title, navigation buttons, and initial content panels.
      *
-     * @param manager  the entry point to the backend of the application
+     * @param lBottom the initial left content panel
+     * @param rBottom the initial right content panel
      */
     public Panel(JPanel lBottom, JPanel rBottom ){
         this.top = new JPanel();
@@ -32,7 +35,7 @@ public class Panel extends JPanel{
 
         title = new JLabel("Vehicle Rental System");
 
-        // Link radio button and make them single-selection.
+        // Group the buttons so only one screen can be selected at a time.
         radio = new ButtonGroup();
         adminDisplay = new JRadioButton("Inventory / Admin", true);
         rentalDisplay = new JRadioButton("Rentals");
@@ -41,16 +44,20 @@ public class Panel extends JPanel{
         radio.add(reservationDisplay);
         radio.add(adminDisplay);
 
-        // construct the top panel
+        // Put the title and navigation controls in the top area.
         top.add(title);
         top.add(rentalDisplay);
         top.add(reservationDisplay);
         top.add(adminDisplay);
 
-        // construct the bottom panel
+        // Start with the supplied inventory and administrator panels.
         setBottomPanel(lBottom, rBottom);
     }
 
+    /** Replaces the left and right panels in the content area.
+     * @param lBottom the new left content panel
+     * @param rBottom the new right content panel
+     */
     public void setBottomPanel(JPanel lBottom, JPanel rBottom){
         if(this.bottom == null){ this.bottom = new JPanel(new GridLayout(1, 2, 8, 8)); }
         this.bottom.removeAll();
@@ -60,10 +67,25 @@ public class Panel extends JPanel{
         bottom.repaint();
     }
 
+    /** Returns the title and navigation area.
+     * @return the top panel
+     */
     public JPanel getTopPanel(){ return top; }
+    /** Returns the current content area.
+     * @return the bottom panel
+     */
     public JPanel getBottomPanel(){ return bottom; }
+    /** Returns the inventory navigation button.
+     * @return the inventory button
+     */
     public JRadioButton getInventoryButton(){ return adminDisplay; }
+    /** Returns the rental navigation button.
+     * @return the rentals button
+     */
     public JRadioButton getRentalsButton(){ return rentalDisplay; }
+    /** Returns the reservation navigation button.
+     * @return the reservations button
+     */
     public JRadioButton getReservationsButton(){ return reservationDisplay; }
 
 }

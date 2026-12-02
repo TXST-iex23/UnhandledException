@@ -6,30 +6,28 @@ import gui.GraphicUI;
 
 /**
  * Provides the entry point that prepares sample vehicles and starts the
- * console interface. Rental rules remain in application classes such as
- * {@code Inventory} and {@code Rental}.
+ * Swing interface. Rental rules remain in application classes such as
+ * {@link common.BookingManager} and {@link common.features.Inventory}.
  */
 public class Main{
     /** Prevents creating an instance of this static entry-point class. */
     private Main(){ }
 
     /**
-     * Builds the starting inventory and launches the console menu.
+     * Builds the starting inventory and launches the Swing window.
      *
      * @param args command-line arguments; this program does not use them
      */
     public static void main(String[] args){
-        // The vehicles are stored as a group by Inventory and can be handled
-        // through their shared Vehicle superclass in the rest of the program.
+        // Inventory owns the sample vehicles, which share common Vehicle behavior.
         Inventory inventory = new Inventory("Main Office");
         inventory.addVehicle(new Car(2022, "Toyota", "Camry","C"));
         inventory.addVehicle(new Car(2023, "Honda", "Civic","C"));
         inventory.addVehicle(new Motorcycle(2024, "Honda", "Rebel","M"));
 
-        // ConsoleUI console = new GraphiceUI(new BookingManager(inventory));
-        // console.run();
-
+        // The GUI receives one manager so every panel uses the same inventory and bookings.
         GraphicUI gui = new GraphicUI(new BookingManager(inventory));
+        // GraphicUI creates and displays its JFrame on Swing's event-dispatch thread.
         gui.run();
     }
 }
