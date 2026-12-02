@@ -20,6 +20,7 @@ public class BookingManager {
     /** Begins the manager with an empty inventory. */
     public BookingManager() {
         inventory = new Inventory();
+        bookings = inventory.getBookingRecords();
         rent = new Rent(inventory, bookings);
         rsvd = new Reserve(inventory, bookings);
     }
@@ -31,6 +32,7 @@ public class BookingManager {
      * @param booking       holds the list of rentals and reservations.     */
     public BookingManager(Inventory inventory) {
         this.inventory = inventory;
+        bookings = inventory.getBookingRecords();
         rent = new Rent(inventory,bookings);
         rsvd = new Reserve(inventory,bookings);
     }
@@ -88,6 +90,7 @@ public class BookingManager {
      * @param renter    The customer making the rental
      * @param duration  The durations of the rental in days     */
     public Booking rentVehicle(Vehicle asset, Renter renter, int duration) {
+        if(asset == null || renter == null || duration <= 0){ return null; }
         String identifier = asset.getID();
         if(identifier == null || inventory.findVehicle(identifier) != asset ||
         !rsvd.isAvailableForPeriod(asset, currentDate, duration)) { return null; }

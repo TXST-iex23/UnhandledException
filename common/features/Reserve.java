@@ -147,13 +147,23 @@ public class Reserve{
             return null;
         }
 
-        String reservationID = String.format("R%04d", nextReservationNumber);
+        String reservationID;
+        do{
+            reservationID = String.format("R%04d", nextReservationNumber++);
+        } while(hasReservationID(reservationID));
         Booking reservation = new Booking(reservationID, asset, renter, pickupDate, duration);
         bookings.add(reservation);
-        nextReservationNumber++;
         asset.record(currentDate.getDate() + ": " + reservationID + " was reserved for " +
             renter.getName() + " starting " + pickupDate.getDateString() + ".");
         return reservation;
+    }
+
+    /** Prevents duplicate reservation IDs when more than one manager shares this lot. */
+    private boolean hasReservationID(String reservationID){
+        for(Booking booking : bookings){
+            if(reservationID.equals(booking.getReservationID())){ return true; }
+        }
+        return false;
     }
 
     /**
