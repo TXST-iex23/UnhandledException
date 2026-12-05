@@ -1,60 +1,68 @@
 # Vehicle Rental System
 
-<div align="center"><img src="./supportFiles/Assignment.png" alt="assignment" width="75%" /></div>
+This Java project models a small vehicle rental lot. The current application starts a Swing interface backed by shared inventory, rental, and reservation classes. The interface supports core vehicle and booking workflows, while the backend enforces availability and booking rules.
 
-## Purpose
-
-This Java console application models a small vehicle rental location. Users can browse available vehicles, rent and return vehicles, inspect active rentals, reserve vehicles for future dates, and use administrator options to add or remove vehicles and review vehicle history.
-
-## Java version and entry point
-
-The source uses `java.time.LocalDate` and requires Java 8 or later. `Main.java` creates the sample inventory and starts `console.ConsoleUI`.
-
-## Setup, compile, run, and validate
-
-From the project root, compile the application and validation driver:
-
-```powershell
-New-Item -ItemType Directory -Force out | Out-Null
-javac -d out Main.java common\*.java common\vehicles\*.java console\*.java tests\*.java
-```
-
-Run the application:
-
-```powershell
-java -cp out Main
-```
-
-Run the dependency-free validation driver:
-
-```powershell
-java -cp out tests.VehicleRentalValidationTest
-```
-
-## Features
-
-- Sample inventory of cars and a motorcycle with generated, type-prefixed vehicle IDs.
-- Immediate rentals, active rental display, subclass-specific pricing, and returns.
-- A reservation workflow to create, view, cancel, and activate reservations on their pickup date.
-- Reservation dates use `MM/DD/YYYY`; dates in the past are rejected. Inventory checks the full inclusive reservation period for conflicts.
-- Administrator actions to add cars or motorcycles, remove vehicles without active rentals or pending reservations, and view vehicle history.
-- Vehicle history records inventory, reservation, pickup, rental, return, and removal events with dates.
-
-## Limitations
-
-- Inventory, rental, and reservation records exist only while the program is running.
-- Payment processing, customer accounts, and persistent customer records are not implemented.
-- This is a console demonstration, not a production rental service.
-
-## Console workflows
-
-Choose **5. Reservations and administrator options** from the main menu. The next menu opens either the reservation workflow or administrator options. The main menu's option 6 exits the application.
-
-For a reservation, choose the pickup date, duration, one of the vehicles available for that entire period, and renter names. The application assigns a reservation ID. Pending reservations can be viewed or cancelled; activation is available on the pickup date. After activation, return the vehicle from the main menu using its vehicle ID.
-
-The administrator menu can add a car or motorcycle, remove a vehicle only when it has no active rental or pending reservation, and display a vehicle's history by ID.
+> **GUI preview pending:** add a genuine screenshot captured from a live application run. No preview image is included yet.
 
 ## Team
 
 - Jaime Martinez
 - Brandon Crenshaw
+
+Confirm the roster with the team before submission.
+
+## Java version and entry point
+
+The source uses `java.time.LocalDate` and requires Java 8 or later. `Main.java` creates sample inventory with two cars and one motorcycle, then launches `gui.GraphicUI` with a shared `BookingManager`.
+
+## Features exposed in the Swing interface
+
+- View lot inventory and available vehicles, with vehicle-specific daily pricing.
+- Add cars or motorcycles and remove eligible vehicles.
+- Rent an available vehicle, view active rentals, and return a vehicle.
+- Create, view, and cancel reservations for a requested pickup date and rental duration. The backend checks date validity and vehicle availability for the requested period.
+- Validate required names, years, dates, and positive rental durations; rejected operations display explanatory dialogs.
+- Refresh the inventory, rental, and reservation views after successful changes.
+
+Vehicle history and reservation activation methods exist in the backend, but the current Swing interface does not expose controls for either workflow.
+
+## Limitations
+
+- Inventory and booking records are held in memory and are lost when the application closes.
+- There is no database, internet-connected operation, payment processing, customer account system, or persistent customer data.
+- The Swing interface does not currently provide vehicle-history viewing or reservation activation.
+- This is a course project demonstration, not a production rental service.
+
+## Setup, compile, and run
+
+Install a JDK (Java 8 or later) and open PowerShell in the project root. Compile the application source and existing validation driver:
+
+```powershell
+$javaFiles = Get-ChildItem -Path common, gui, console, tests -Recurse -Filter *.java |
+    ForEach-Object { $_.FullName }
+$javaFiles += (Resolve-Path Main.java).Path
+New-Item -ItemType Directory -Force out | Out-Null
+javac -d out $javaFiles
+```
+
+Launch the Swing application:
+
+```powershell
+java -cp out Main
+```
+
+Run the existing backend validation driver:
+
+```powershell
+java -cp out tests.VehicleRentalValidationTest
+```
+
+The application and validation driver compiled with Eclipse Temurin JDK 25 on December 4, 2026. The validation driver completed successfully and reported 69 checks passed.
+
+## Project documentation
+
+The Java source includes Javadocs. Generated API documentation is available from `docs/index.html` and covers the current `common`, `common.features`, `common.features.vehicles`, `console`, and `gui` packages.
+
+## Report and evidence status
+
+Before submission, update the UML diagram to match the current source and include genuine application screenshots and test evidence in the project report. No optional extra-credit feature is claimed here.

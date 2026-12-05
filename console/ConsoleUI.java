@@ -25,7 +25,7 @@ public class ConsoleUI{
     /**
      * Creates the console menu for an existing inventory.
      *
-     * @param rentalInventory the inventory used by the menu
+     * @param localManager the shared manager used by the menu
      */
     public ConsoleUI(BookingManager localManager){
         manager = localManager;
